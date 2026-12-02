@@ -87,7 +87,6 @@ spec:
         - host: api-gw.oera.no
         - host: teamfamilie-unleash-api.nav.cloud.nais.io
         - host: familie-oppdrag.prod-fss-pub.nais.io
-        - host: familie-integrasjoner.prod-fss-pub.nais.io
         - host: familie-ef-infotrygd.prod-fss-pub.nais.io
         - host: familie-ef-proxy.prod-fss-pub.nais.io
         - host: ereg-services.prod-fss-pub.nais.io

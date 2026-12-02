@@ -3,10 +3,8 @@ package no.nav.familie.klage.journalpost
 import com.github.tomakehurst.wiremock.WireMockServer
 import com.github.tomakehurst.wiremock.client.WireMock
 import com.github.tomakehurst.wiremock.core.WireMockConfiguration
-import io.mockk.mockk
 import no.nav.familie.klage.infrastruktur.exception.ManglerTilgang
 import no.nav.familie.klage.integrasjoner.FamilieIntegrasjonerClient
-import no.nav.familie.klage.integrasjoner.IntegrasjonerClientProvider
 import no.nav.familie.kontrakter.felles.klage.Stønadstype
 import org.assertj.core.api.Assertions
 import org.junit.jupiter.api.BeforeEach
@@ -27,13 +25,8 @@ class JournalpostServiceIntegrasjonsTest {
         val integrasjonUri = URI.create(wiremockServerItem.baseUrl())
         familieIntegrasjonerClient =
             FamilieIntegrasjonerClient(
-                IntegrasjonerClientProvider(
-                    restClientFss = RestClient.builder().build(),
-                    integrasjonFssUri = integrasjonUri,
-                    restClientGcp = RestClient.builder().build(),
-                    integrasjonGcpUri = integrasjonUri,
-                    featureToggleService = mockk(relaxed = true),
-                ),
+                restClient = RestClient.builder().build(),
+                integrasjonUri = integrasjonUri,
             )
         journalpostService = JournalpostService(familieIntegrasjonerClient)
     }
