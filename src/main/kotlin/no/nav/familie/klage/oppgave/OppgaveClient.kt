@@ -4,28 +4,30 @@ import no.nav.familie.klage.behandling.enhet.Enhet
 import no.nav.familie.klage.felles.util.medContentTypeJsonUTF8
 import no.nav.familie.klage.infrastruktur.exception.ApiFeil
 import no.nav.familie.klage.infrastruktur.exception.IntegrasjonException
-import no.nav.familie.klage.integrasjoner.IntegrasjonerClientProvider
 import no.nav.familie.kontrakter.felles.Ressurs
 import no.nav.familie.kontrakter.felles.oppgave.FinnMappeResponseDto
 import no.nav.familie.kontrakter.felles.oppgave.Oppgave
 import no.nav.familie.kontrakter.felles.oppgave.OppgaveResponse
 import no.nav.familie.kontrakter.felles.oppgave.OpprettOppgaveRequest
 import no.nav.familie.kontrakter.felles.saksbehandler.Saksbehandler
+import org.springframework.beans.factory.annotation.Qualifier
+import org.springframework.beans.factory.annotation.Value
 import org.springframework.http.HttpHeaders
 import org.springframework.http.HttpStatus
 import org.springframework.http.MediaType
 import org.springframework.stereotype.Component
 import org.springframework.web.client.HttpClientErrorException
+import org.springframework.web.client.RestClient
 import org.springframework.web.client.body
 import org.springframework.web.util.UriComponentsBuilder
 import java.net.URI
 
 @Component
 class OppgaveClient(
-    private val integrasjonerClientProvider: IntegrasjonerClientProvider,
+    @Qualifier("integrasjonerRestClient") private val restClient: RestClient,
+    @Value("\${FAMILIE_INTEGRASJONER_URL}") private val integrasjonUri: URI,
 ) {
     fun opprettOppgave(opprettOppgaveRequest: OpprettOppgaveRequest): Long {
-        val (integrasjonUri, restClient) = integrasjonerClientProvider.hentKlient()
         val uri = URI.create("$integrasjonUri/api/oppgave/opprett")
         val respons =
             restClient
@@ -39,7 +41,6 @@ class OppgaveClient(
     }
 
     fun finnOppgaveMedId(oppgaveId: Long): Oppgave {
-        val (integrasjonUri, restClient) = integrasjonerClientProvider.hentKlient()
         val uri = URI.create("$integrasjonUri/api/oppgave/$oppgaveId")
         val respons =
             restClient
@@ -51,7 +52,6 @@ class OppgaveClient(
     }
 
     fun ferdigstillOppgave(oppgaveId: Long) {
-        val (integrasjonUri, restClient) = integrasjonerClientProvider.hentKlient()
         val uri = URI.create("$integrasjonUri/api/oppgave/$oppgaveId/ferdigstill")
         val respons =
             restClient
@@ -65,7 +65,6 @@ class OppgaveClient(
     }
 
     fun oppdaterOppgave(oppgave: Oppgave): Long {
-        val (integrasjonUri, restClient) = integrasjonerClientProvider.hentKlient()
         val uri = URI.create("$integrasjonUri/api/oppgave/${oppgave.id!!}/oppdater")
         val respons =
             restClient
@@ -83,7 +82,6 @@ class OppgaveClient(
         saksbehandler: String?,
         versjon: Int? = null,
     ): Long {
-        val (integrasjonUri, restClient) = integrasjonerClientProvider.hentKlient()
         var uri = URI.create("$integrasjonUri/api/oppgave/$oppgaveId/fordel")
 
         if (saksbehandler != null) {
@@ -141,7 +139,6 @@ class OppgaveClient(
         enhetnummer: String,
         limit: Int,
     ): FinnMappeResponseDto {
-        val (integrasjonUri, restClient) = integrasjonerClientProvider.hentKlient()
         val uri =
             UriComponentsBuilder
                 .fromUri(integrasjonUri)
@@ -160,7 +157,6 @@ class OppgaveClient(
     }
 
     fun hentSaksbehandlerInfo(navIdent: String): Saksbehandler {
-        val (integrasjonUri, restClient) = integrasjonerClientProvider.hentKlient()
         val uri = URI.create("$integrasjonUri/api/saksbehandler/$navIdent")
         val respons =
             restClient
@@ -181,7 +177,6 @@ class OppgaveClient(
         // se https://favro.com/organization/98c34fb974ce445eac854de0/1844bbac3b6605eacc8f5543?card=NAV-10379.
         // Det blir dermed vanskelig å sette f.eks. tilordnet ressurs til "null" gjennom patch-endepunktet.
         val eksisterendeOppgave = finnOppgaveMedId(oppgaveId)
-        val (integrasjonUri, restClient) = integrasjonerClientProvider.hentKlient()
         val uri =
             UriComponentsBuilder
                 .fromUri(URI.create("$integrasjonUri/api/oppgave/$oppgaveId/enhet/${nyEnhet.enhetsnummer}"))

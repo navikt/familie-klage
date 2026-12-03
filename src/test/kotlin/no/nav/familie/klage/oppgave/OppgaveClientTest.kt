@@ -1,13 +1,7 @@
 package no.nav.familie.klage.oppgave
 
-import io.mockk.every
-import io.mockk.mockk
-import io.mockk.verify
 import no.nav.familie.klage.behandling.enhet.BarnetrygdEnhet
 import no.nav.familie.klage.infrastruktur.exception.IntegrasjonException
-import no.nav.familie.klage.infrastruktur.featuretoggle.FeatureToggleService
-import no.nav.familie.klage.infrastruktur.featuretoggle.Toggle
-import no.nav.familie.klage.integrasjoner.IntegrasjonerClientProvider
 import no.nav.familie.kontrakter.felles.Ressurs
 import no.nav.familie.kontrakter.felles.Tema
 import no.nav.familie.kontrakter.felles.jsonMapper
@@ -21,8 +15,6 @@ import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Nested
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertThrows
-import org.junit.jupiter.params.ParameterizedTest
-import org.junit.jupiter.params.provider.ValueSource
 import org.springframework.http.HttpStatus
 import org.springframework.http.MediaType
 import org.springframework.test.web.client.MockRestServiceServer
@@ -38,60 +30,44 @@ import org.springframework.http.HttpMethod as SpringHttpMethod
 
 class OppgaveClientTest {
     private val baseUrl = URI("http://localhost:8080")
-    private val baseUrlGcp = URI("http://localhost:8081")
     private val restClientBuilder = RestClient.builder()
     private val mockServer = MockRestServiceServer.bindTo(restClientBuilder).build()
-    private val restClientGcpBuilder = RestClient.builder()
-    private val mockServerGcp = MockRestServiceServer.bindTo(restClientGcpBuilder).build()
-    private val featureToggleService =
-        mockk<FeatureToggleService> {
-            every { isEnabled(Toggle.BRUK_FAMILIE_INTEGRASJONER_I_GCP) } returns false
-        }
     private val oppgaveClient =
         OppgaveClient(
-            IntegrasjonerClientProvider(
-                restClientFss = restClientBuilder.build(),
-                integrasjonFssUri = baseUrl,
-                restClientGcp = restClientGcpBuilder.build(),
-                integrasjonGcpUri = baseUrlGcp,
-                featureToggleService = featureToggleService,
-            ),
+            restClient = restClientBuilder.build(),
+            integrasjonUri = baseUrl,
         )
 
-    @ParameterizedTest(name = "brukGcp={0}")
-    @ValueSource(booleans = [false, true])
-    fun `skal sende alle kall til familie-integrasjoner i valgt cluster`(brukGcp: Boolean) {
+    @Test
+    fun `skal sende alle kall til familie-integrasjoner`() {
         // Arrange
-        every { featureToggleService.isEnabled(Toggle.BRUK_FAMILIE_INTEGRASJONER_I_GCP) } returns brukGcp
-        val forventetServer = if (brukGcp) mockServerGcp else mockServer
-        val forventetBaseUrl = if (brukGcp) baseUrlGcp else baseUrl
         val oppgaveId = 1L
         val navIdent = "Z999999"
         val oppgave = Oppgave(id = oppgaveId, versjon = 1)
         val oppgaveResponse = jsonMapper.writeValueAsString(Ressurs.success(OppgaveResponse(oppgaveId)))
 
-        forventetServer
-            .expect(requestTo("$forventetBaseUrl/api/oppgave/opprett"))
+        mockServer
+            .expect(requestTo("$baseUrl/api/oppgave/opprett"))
             .andExpect(method(SpringHttpMethod.POST))
             .andRespond(withSuccess(oppgaveResponse, MediaType.APPLICATION_JSON))
-        forventetServer
-            .expect(requestTo("$forventetBaseUrl/api/oppgave/$oppgaveId"))
+        mockServer
+            .expect(requestTo("$baseUrl/api/oppgave/$oppgaveId"))
             .andExpect(method(SpringHttpMethod.GET))
             .andRespond(withSuccess(jsonMapper.writeValueAsString(Ressurs.success(oppgave)), MediaType.APPLICATION_JSON))
-        forventetServer
-            .expect(requestTo("$forventetBaseUrl/api/oppgave/$oppgaveId/ferdigstill"))
+        mockServer
+            .expect(requestTo("$baseUrl/api/oppgave/$oppgaveId/ferdigstill"))
             .andExpect(method(SpringHttpMethod.PATCH))
             .andRespond(withSuccess(oppgaveResponse, MediaType.APPLICATION_JSON))
-        forventetServer
-            .expect(requestTo("$forventetBaseUrl/api/oppgave/$oppgaveId/oppdater"))
+        mockServer
+            .expect(requestTo("$baseUrl/api/oppgave/$oppgaveId/oppdater"))
             .andExpect(method(SpringHttpMethod.PATCH))
             .andRespond(withSuccess(oppgaveResponse, MediaType.APPLICATION_JSON))
-        forventetServer
-            .expect(requestTo("$forventetBaseUrl/api/oppgave/$oppgaveId/fordel?saksbehandler=$navIdent&versjon=1"))
+        mockServer
+            .expect(requestTo("$baseUrl/api/oppgave/$oppgaveId/fordel?saksbehandler=$navIdent&versjon=1"))
             .andExpect(method(SpringHttpMethod.POST))
             .andRespond(withSuccess(oppgaveResponse, MediaType.APPLICATION_JSON))
-        forventetServer
-            .expect(requestTo("$forventetBaseUrl/api/oppgave/mappe/sok?enhetsnr=4489&limit=1000"))
+        mockServer
+            .expect(requestTo("$baseUrl/api/oppgave/mappe/sok?enhetsnr=4489&limit=1000"))
             .andExpect(method(SpringHttpMethod.GET))
             .andRespond(
                 withSuccess(
@@ -99,8 +75,8 @@ class OppgaveClientTest {
                     MediaType.APPLICATION_JSON,
                 ),
             )
-        forventetServer
-            .expect(requestTo("$forventetBaseUrl/api/saksbehandler/$navIdent"))
+        mockServer
+            .expect(requestTo("$baseUrl/api/saksbehandler/$navIdent"))
             .andExpect(method(SpringHttpMethod.GET))
             .andRespond(
                 withSuccess(
@@ -142,8 +118,6 @@ class OppgaveClientTest {
 
         // Assert
         mockServer.verify()
-        mockServerGcp.verify()
-        verify(exactly = 7) { featureToggleService.isEnabled(Toggle.BRUK_FAMILIE_INTEGRASJONER_I_GCP) }
     }
 
     @Nested
