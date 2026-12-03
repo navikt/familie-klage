@@ -4,6 +4,7 @@ import io.mockk.every
 import io.mockk.justRun
 import io.mockk.mockk
 import io.mockk.slot
+import io.mockk.verify
 import no.nav.familie.eksterne.kontrakter.saksstatistikk.klage.BehandlingsstatistikkKlage
 import no.nav.familie.klage.behandling.BehandlingService
 import no.nav.familie.klage.behandling.domain.PåklagetVedtak
@@ -24,6 +25,7 @@ import no.nav.familie.kontrakter.felles.klage.Årsak
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.assertThrows
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.ZoneId
@@ -107,20 +109,70 @@ internal class BehandlingsstatistikkServiceTest {
     }
 
     @Test
-    internal fun `skal sette saksbehandler og enhet til anonym hvis strengt fortrolig`() {
+    internal fun `skal skjerme saksbehandler og enhet hvis strengt fortrolig utenfor Vikafossen`() {
         val hendelseTidspunkt = LocalDateTime.now()
         val gjeldendeSaksbehandler = "gjeldendeSaksbehandler"
         val hendelse = BehandlingsstatistikkHendelse.FERDIG
 
         every { personopplysningerService.hentPersonopplysningerFagsakEier(behandling.id) } returns
-            personopplysningerDto(adressebeskyttelse = Adressebeskyttelse.STRENGT_FORTROLIG)
+            personopplysningerDto(adressebeskyttelse = Adressebeskyttelse.STRENGT_FORTROLIG_UTLAND)
 
         service.sendBehandlingstatistikk(behandling.id, hendelse, hendelseTidspunkt, gjeldendeSaksbehandler)
 
         val captured = behandlingsstatistikkKlageSlot.captured
-        assertThat(captured.opprettetAv).isEqualTo("-5")
-        assertThat(captured.saksbehandler).isEqualTo("-5")
-        assertThat(captured.opprettetEnhet).isEqualTo("-5")
-        assertThat(captured.opprettetEnhet).isEqualTo("-5")
+        assertThat(captured.opprettetAv).isEqualTo("SKJERMET")
+        assertThat(captured.saksbehandler).isEqualTo("SKJERMET")
+        assertThat(captured.opprettetEnhet).isEqualTo("SKJERMET")
+        assertThat(captured.ansvarligEnhet).isEqualTo("SKJERMET")
+    }
+
+    @Test
+    internal fun `skal beholde enhet og identer for strengt fortrolig hos Vikafossen`() {
+        every { behandlingService.hentBehandling(behandling.id) } returns behandling.copy(behandlendeEnhet = "2103")
+        every { personopplysningerService.hentPersonopplysningerFagsakEier(behandling.id) } returns
+            personopplysningerDto(adressebeskyttelse = Adressebeskyttelse.STRENGT_FORTROLIG)
+
+        service.sendBehandlingstatistikk(behandling.id, BehandlingsstatistikkHendelse.FERDIG, LocalDateTime.now(), "syntetisk-nav-ident")
+        val captured: BehandlingsstatistikkKlage = behandlingsstatistikkKlageSlot.captured
+
+        assertThat(captured.opprettetEnhet).isEqualTo("2103")
+        assertThat(captured.ansvarligEnhet).isEqualTo("2103")
+        assertThat(captured.opprettetAv).isEqualTo(behandling.sporbar.opprettetAv)
+        assertThat(captured.saksbehandler).isEqualTo("syntetisk-nav-ident")
+    }
+
+    @Test
+    internal fun `skal beholde tom ident og systemident ved skjerming`() {
+        every { behandlingService.hentBehandling(behandling.id) } returns
+            behandling.copy(behandlendeEnhet = "syntetisk-enhet", sporbar = Sporbar(opprettetAv = ""))
+        every { personopplysningerService.hentPersonopplysningerFagsakEier(behandling.id) } returns
+            personopplysningerDto(adressebeskyttelse = Adressebeskyttelse.STRENGT_FORTROLIG)
+
+        service.sendBehandlingstatistikk(behandling.id, BehandlingsstatistikkHendelse.FERDIG, LocalDateTime.now(), "VL")
+
+        val captured = behandlingsstatistikkKlageSlot.captured
+        assertThat(captured.opprettetAv).isEmpty()
+        assertThat(captured.saksbehandler).isEqualTo("VL")
+        assertThat(captured.opprettetEnhet).isEqualTo("SKJERMET")
+        assertThat(captured.ansvarligEnhet).isEqualTo("SKJERMET")
+    }
+
+    @Test
+    internal fun `skal skjerme når bare søker er strengt fortrolig`() {
+        every { fagsakService.hentFagsak(fagsak.id) } returns fagsak.copy(søkerPersonId = UUID.randomUUID())
+        every { behandlingService.hentBehandling(behandling.id) } returns behandling.copy(behandlendeEnhet = "syntetisk-enhet")
+        every { personopplysningerService.hentPersonopplysningerFagsakEier(behandling.id) } returns
+            personopplysningerDto(adressebeskyttelse = Adressebeskyttelse.UGRADERT)
+        every { personopplysningerService.hentPersonopplysningerSøker(behandling.id) } returns
+            personopplysningerDto(adressebeskyttelse = Adressebeskyttelse.STRENGT_FORTROLIG)
+
+        service.sendBehandlingstatistikk(behandling.id, BehandlingsstatistikkHendelse.FERDIG, LocalDateTime.now(), "syntetisk-nav-ident")
+
+        val captured = behandlingsstatistikkKlageSlot.captured
+        assertThat(captured.opprettetEnhet).isEqualTo("SKJERMET")
+        assertThat(captured.ansvarligEnhet).isEqualTo("SKJERMET")
+        assertThat(captured.opprettetAv).isEqualTo("SKJERMET")
+        assertThat(captured.saksbehandler).isEqualTo("SKJERMET")
+        verify(exactly = 1) { personopplysningerService.hentPersonopplysningerSøker(behandling.id) }
     }
 }
