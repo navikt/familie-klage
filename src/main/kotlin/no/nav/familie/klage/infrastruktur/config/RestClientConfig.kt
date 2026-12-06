@@ -79,12 +79,6 @@ class RestClientConfig(
         @Value("\${PDL_SCOPE}") scope: String,
     ): RestClient = entraIDRestClientFactory.lagMaskinTilMaskinRestKlient(scope)
 
-    /** familie-ef-proxy (CC-only: systemkall) */
-    @Bean("efProxyRestClient")
-    fun efProxyRestClient(
-        @Value("\${FAMILIE_EF_PROXY_SCOPE}") scope: String,
-    ): RestClient = entraIDRestClientFactory.lagMaskinTilMaskinRestKlient(scope)
-
     /** Uten autentisering – for åpne endepunkter (familie-brev, familie-dokument) */
     @Bean("utenAuthRestClient")
     fun utenAuthRestClient(): RestClient =

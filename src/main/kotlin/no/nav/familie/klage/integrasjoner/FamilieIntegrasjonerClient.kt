@@ -3,6 +3,7 @@ package no.nav.familie.klage.integrasjoner
 import no.nav.familie.klage.felles.util.medContentTypeJsonUTF8
 import no.nav.familie.klage.infrastruktur.exception.ApiFeil
 import no.nav.familie.kontrakter.felles.Fagsystem
+import no.nav.familie.kontrakter.felles.PersonIdent
 import no.nav.familie.kontrakter.felles.Ressurs
 import no.nav.familie.kontrakter.felles.dokarkiv.ArkiverDokumentResponse
 import no.nav.familie.kontrakter.felles.dokarkiv.v2.ArkiverDokumentRequest
@@ -170,6 +171,16 @@ class FamilieIntegrasjonerClient(
             .body<Ressurs<Organisasjon>>()!!
             .getDataOrThrow()
     }
+
+    fun hentAInntektUrl(personIdent: String): String =
+        restClient
+            .post()
+            .uri(URI.create("$integrasjonUri/api/arbeid-og-inntekt/hent-url"))
+            .contentType(MediaType.APPLICATION_JSON)
+            .body(PersonIdent(personIdent))
+            .retrieve()
+            .body<Ressurs<String>>()!!
+            .getDataOrThrow()
 
     private fun headerMedSaksbehandler(
         saksbehandler: String?,

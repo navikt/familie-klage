@@ -70,8 +70,6 @@ spec:
         - application: familie-ef-sak
         - application: familie-ks-sak
         - application: familie-ba-sak
-        - application: familie-ef-proxy
-          cluster: prod-fss
         - application: familie-brev
         - application: familie-dokument
         - application: kabal-api
@@ -88,7 +86,6 @@ spec:
         - host: teamfamilie-unleash-api.nav.cloud.nais.io
         - host: familie-oppdrag.prod-fss-pub.nais.io
         - host: familie-ef-infotrygd.prod-fss-pub.nais.io
-        - host: familie-ef-proxy.prod-fss-pub.nais.io
         - host: ereg-services.prod-fss-pub.nais.io
   azure:
     application:
