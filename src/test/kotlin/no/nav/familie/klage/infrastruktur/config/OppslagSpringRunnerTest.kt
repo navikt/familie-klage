@@ -53,7 +53,6 @@ import org.springframework.test.context.junit.jupiter.SpringExtension
     "mock-ks-sak",
     "mock-ba-sak",
     "mock-ereg",
-    "mock-inntekt",
     "mock-fullmakt",
     "mock-tilgangsmaskin",
     "mock-featuretoggle",

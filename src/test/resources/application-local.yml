@@ -36,7 +36,6 @@ FAMILIE_BA_SAK_SCOPE: api://dev-gcp.teamfamilie.familie-ba-sak/.default
 FAMILIE_KS_SAK_SCOPE: api://dev-gcp.teamfamilie.familie-ks-sak/.default
 FAMILIE_INTEGRASJONER_SCOPE: api://dev-gcp.teamfamilie.familie-integrasjoner/.default
 TILGANGSMASKIN_SCOPE: api://dev-gcp.tilgangsmaskin.populasjonstilgangskontroll/.default
-FAMILIE_EF_PROXY_SCOPE: api://dev-fss.teamfamilie.familie-ef-proxy/.default
 
 CREDENTIAL_USERNAME: not-a-real-srvuser
 CREDENTIAL_PASSWORD: not-a-real-pw

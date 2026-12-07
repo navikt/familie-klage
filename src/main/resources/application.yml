@@ -18,7 +18,6 @@ PDL_SCOPE: api://${DEPLOY_ENV}-fss.pdl.pdl-api/.default
 REPR_API_SCOPE: api://${DEPLOY_ENV}-gcp.repr.repr-api/.default
 KABAL_SCOPE: api://${DEPLOY_ENV}-gcp.klage.kabal-api/.default
 FAMILIE_EF_SAK_SCOPE: api://${DEPLOY_ENV}-gcp.teamfamilie.familie-ef-sak/.default
-FAMILIE_EF_PROXY_SCOPE: api://${DEPLOY_ENV}-fss.teamfamilie.familie-ef-proxy/.default
 FAMILIE_KS_SAK_SCOPE: api://${DEPLOY_ENV}-gcp.teamfamilie.familie-ks-sak/.default
 FAMILIE_BA_SAK_SCOPE: api://${DEPLOY_ENV}-gcp.teamfamilie.familie-ba-sak/.default
 FAMILIE_INTEGRASJONER_SCOPE: api://${DEPLOY_ENV}-gcp.teamfamilie.familie-integrasjoner/.default
@@ -107,8 +106,6 @@ REPR_API_URL: http://repr-api.repr
 KABAL_URL: http://kabal-api.klage
 
 FAMILIE_EF_SAK_URL: http://familie-ef-sak
-
-FAMILIE_EF_PROXY_URL: https://familie-ef-proxy.${ON_PREM_URL_ENV}-fss-pub.nais.io
 
 FAMILIE_KS_SAK_URL: http://familie-ks-sak
 

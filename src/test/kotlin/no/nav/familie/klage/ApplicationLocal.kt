@@ -31,7 +31,6 @@ fun main(args: Array<String>) {
             "mock-dokument",
             "mock-kabal",
             "mock-ereg",
-            "mock-inntekt",
             "mock-fullmakt",
             "mock-tilgangsmaskin",
             "mock-featuretoggle",

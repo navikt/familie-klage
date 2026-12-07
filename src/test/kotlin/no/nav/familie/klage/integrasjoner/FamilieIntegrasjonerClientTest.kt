@@ -11,6 +11,7 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertThrows
 import org.springframework.http.MediaType
 import org.springframework.test.web.client.MockRestServiceServer
+import org.springframework.test.web.client.match.MockRestRequestMatchers.content
 import org.springframework.test.web.client.match.MockRestRequestMatchers.method
 import org.springframework.test.web.client.match.MockRestRequestMatchers.requestTo
 import org.springframework.test.web.client.response.MockRestResponseCreators.withServerError
@@ -65,6 +66,19 @@ class FamilieIntegrasjonerClientTest {
             .andRespond(withServerError())
 
         assertThrows<HttpServerErrorException> { client.hentJournalpost("1234") }
+
+        mockServer.verify()
+    }
+
+    @Test
+    fun `skal hente url til A-inntekt`() {
+        mockServer
+            .expect(requestTo("$baseUrl/api/arbeid-og-inntekt/hent-url"))
+            .andExpect(method(SpringHttpMethod.POST))
+            .andExpect(content().json("""{"ident":"12345678910"}"""))
+            .andRespond(withSuccess(jsonMapper.writeValueAsString(Ressurs.success("https://a-inntekt")), MediaType.APPLICATION_JSON))
+
+        assertThat(client.hentAInntektUrl("12345678910")).isEqualTo("https://a-inntekt")
 
         mockServer.verify()
     }
