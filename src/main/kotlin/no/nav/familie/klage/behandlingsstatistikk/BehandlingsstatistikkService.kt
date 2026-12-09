@@ -3,7 +3,10 @@ package no.nav.familie.klage.behandlingsstatistikk
 import no.nav.familie.eksterne.kontrakter.saksstatistikk.klage.BehandlingsstatistikkKlage
 import no.nav.familie.klage.behandling.BehandlingService
 import no.nav.familie.klage.behandling.domain.Behandling
+import no.nav.familie.klage.behandling.enhet.BarnetrygdEnhet
+import no.nav.familie.klage.behandling.enhet.KontantstøtteEnhet
 import no.nav.familie.klage.fagsak.FagsakService
+import no.nav.familie.klage.infrastruktur.sikkerhet.SikkerhetContext
 import no.nav.familie.klage.personopplysninger.PersonopplysningerService
 import no.nav.familie.klage.vurdering.VurderingService
 import no.nav.familie.klage.vurdering.domain.Vurdering
@@ -55,15 +58,21 @@ class BehandlingsstatistikkService(
         val behandling = behandlingService.hentBehandling(behandlingId)
         val vurdering = vurderingService.hentVurdering(behandling.id)
         val fagsak = fagsakService.hentFagsak(behandling.fagsakId)
-        val erStrengtFortrolig =
-            personopplysningerService.hentPersonopplysningerFagsakEier(behandlingId).adressebeskyttelse?.erStrengtFortrolig()
-                ?: false
 
-        val behandlendeEnhet =
-            maskerVerdiHvisStrengtFortrolig(
-                erStrengtFortrolig,
-                behandling.behandlendeEnhet,
-            )
+        val erStrengtFortrolig =
+            when {
+                personopplysningerService.hentPersonopplysningerFagsakEier(behandlingId).adressebeskyttelse?.erStrengtFortrolig() == true -> true
+
+                // Hvis søker og fagsak-eier er samme person, trenger vi ikke sjekke samme person på nytt
+                fagsak.erSøkerFagsakEier() -> false
+
+                else -> personopplysningerService.hentPersonopplysningerSøker(behandlingId).adressebeskyttelse?.erStrengtFortrolig() == true
+            }
+
+        val skalMaskeres =
+            erStrengtFortrolig &&
+                behandling.behandlendeEnhet !in listOf(BarnetrygdEnhet.VIKAFOSSEN.enhetsnummer, KontantstøtteEnhet.VIKAFOSSEN.enhetsnummer)
+        val behandlendeEnhet = if (skalMaskeres) "SKJERMET" else behandling.behandlendeEnhet
 
         val påklagetVedtakDetaljer = behandling.påklagetVedtak.påklagetVedtakDetaljer
 
@@ -79,7 +88,7 @@ class BehandlingsstatistikkService(
             relatertEksternBehandlingId = påklagetVedtakDetaljer?.eksternFagsystemBehandlingId,
             relatertFagsystemType = påklagetVedtakDetaljer?.fagsystemType?.name,
             behandlingStatus = hendelse.name,
-            opprettetAv = maskerVerdiHvisStrengtFortrolig(erStrengtFortrolig, behandling.sporbar.opprettetAv),
+            opprettetAv = maskerSaksbehandler(skalMaskeres, behandling.sporbar.opprettetAv),
             opprettetEnhet = behandlendeEnhet,
             ansvarligEnhet = behandlendeEnhet,
             mottattTid = behandling.klageMottatt.atStartOfDay(zoneIdOslo),
@@ -92,8 +101,8 @@ class BehandlingsstatistikkService(
             resultatBegrunnelse = resultatBegrunnelse(behandling, vurdering),
             behandlingMetode = "MANUELL",
             saksbehandler =
-                maskerVerdiHvisStrengtFortrolig(
-                    erStrengtFortrolig,
+                maskerSaksbehandler(
+                    skalMaskeres,
                     gjeldendeSaksbehandler ?: behandling.sporbar.endret.endretAv,
                 ),
             avsender = "Klage familie",
@@ -128,15 +137,15 @@ class BehandlingsstatistikkService(
         null
     }
 
-    private fun maskerVerdiHvisStrengtFortrolig(
-        erStrengtFortrolig: Boolean,
-        verdi: String,
-    ): String {
-        if (erStrengtFortrolig) {
-            return "-5"
+    private fun maskerSaksbehandler(
+        skalMaskeres: Boolean,
+        ident: String,
+    ): String =
+        if (skalMaskeres && ident.isNotEmpty() && ident != SikkerhetContext.SYSTEM_FORKORTELSE) {
+            "SKJERMET"
+        } else {
+            ident
         }
-        return verdi
-    }
 
     private fun Regelverk?.tilDVHSakNasjonalitet(): String? =
         when (this) {
