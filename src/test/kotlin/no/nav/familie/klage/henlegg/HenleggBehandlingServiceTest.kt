@@ -13,7 +13,6 @@ import no.nav.familie.klage.brev.BrevService
 import no.nav.familie.klage.fagsak.FagsakService
 import no.nav.familie.klage.fagsak.domain.Fagsak
 import no.nav.familie.klage.infrastruktur.exception.ApiFeil
-import no.nav.familie.klage.infrastruktur.repository.findByIdOrThrow
 import no.nav.familie.klage.integrasjoner.FagsystemVedtakService
 import no.nav.familie.klage.kabal.KlageresultatRepository
 import no.nav.familie.klage.oppgave.OppgaveTaskService
@@ -35,6 +34,7 @@ import org.junit.jupiter.api.Nested
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.TestInstance
 import org.springframework.http.HttpStatus
+import java.util.Optional
 
 @TestInstance(TestInstance.Lifecycle.PER_METHOD)
 internal class HenleggBehandlingServiceTest {
@@ -96,8 +96,8 @@ internal class HenleggBehandlingServiceTest {
             henlagtÅrsak: HenlagtÅrsak,
         ) {
             every {
-                behandlingRepository.findByIdOrThrow(any())
-            } returns behandling
+                behandlingRepository.findById(any())
+            } returns Optional.of(behandling)
 
             henleggBehandlingService.henleggBehandling(behandling.id, henlagtÅrsak)
             assertThat(behandlingSlot.captured.status).isEqualTo(BehandlingStatus.FERDIGSTILT)
@@ -111,8 +111,8 @@ internal class HenleggBehandlingServiceTest {
             henlagtÅrsak: HenlagtÅrsak,
         ) {
             every {
-                behandlingRepository.findByIdOrThrow(any())
-            } returns behandling
+                behandlingRepository.findById(any())
+            } returns Optional.of(behandling)
 
             val feil: ApiFeil =
                 org.junit.jupiter.api.assertThrows {
