@@ -3,6 +3,7 @@ package no.nav.familie.klage.integrasjoner
 import no.nav.familie.klage.felles.util.medContentTypeJsonUTF8
 import no.nav.familie.klage.infrastruktur.exception.ApiFeil
 import no.nav.familie.kontrakter.felles.Fagsystem
+import no.nav.familie.kontrakter.felles.PersonIdent
 import no.nav.familie.kontrakter.felles.Ressurs
 import no.nav.familie.kontrakter.felles.dokarkiv.ArkiverDokumentResponse
 import no.nav.familie.kontrakter.felles.dokarkiv.v2.ArkiverDokumentRequest
@@ -18,18 +19,22 @@ import no.nav.familie.kontrakter.felles.saksbehandler.Saksbehandler
 import no.nav.familie.log.NavHttpHeaders
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
+import org.springframework.beans.factory.annotation.Qualifier
+import org.springframework.beans.factory.annotation.Value
 import org.springframework.http.HttpHeaders
 import org.springframework.http.HttpStatus
 import org.springframework.http.MediaType
 import org.springframework.stereotype.Component
 import org.springframework.web.client.HttpClientErrorException
+import org.springframework.web.client.RestClient
 import org.springframework.web.client.body
 import org.springframework.web.util.UriComponentsBuilder
 import java.net.URI
 
 @Component
 class FamilieIntegrasjonerClient(
-    private val integrasjonerClientProvider: IntegrasjonerClientProvider,
+    @Qualifier("integrasjonerRestClient") private val restClient: RestClient,
+    @Value("\${FAMILIE_INTEGRASJONER_URL}") private val integrasjonUri: URI,
 ) {
     val logger: Logger = LoggerFactory.getLogger(this::class.java)
 
@@ -37,9 +42,8 @@ class FamilieIntegrasjonerClient(
     fun arkiverDokument(
         arkiverDokumentRequest: ArkiverDokumentRequest,
         saksbehandler: String?,
-    ): ArkiverDokumentResponse {
-        val (integrasjonUri, restClient) = integrasjonerClientProvider.hentKlient()
-        return restClient
+    ): ArkiverDokumentResponse =
+        restClient
             .post()
             .uri(URI.create("$integrasjonUri/api/arkiv/v4"))
             .contentType(MediaType.APPLICATION_JSON)
@@ -49,11 +53,9 @@ class FamilieIntegrasjonerClient(
             .body<Ressurs<ArkiverDokumentResponse>>()!!
             .data
             ?: error("Kunne ikke arkivere dokument med fagsakid ${arkiverDokumentRequest.fagsakId}")
-    }
 
-    fun hentSaksbehandlerInfo(navIdent: String): Saksbehandler {
-        val (integrasjonUri, restClient) = integrasjonerClientProvider.hentKlient()
-        return restClient
+    fun hentSaksbehandlerInfo(navIdent: String): Saksbehandler =
+        restClient
             .get()
             .uri(URI.create("$integrasjonUri/api/saksbehandler/$navIdent"))
             .headers { it.addAll(HttpHeaders().medContentTypeJsonUTF8()) }
@@ -61,14 +63,12 @@ class FamilieIntegrasjonerClient(
             .body<Ressurs<Saksbehandler>>()!!
             .data
             ?: error("Kunne ikke hente saksbehandlerinfo for saksbehandler med ident=$navIdent")
-    }
 
     // sende brev til bruker
     fun distribuerBrev(
         journalpostId: String,
         distribusjonstype: Distribusjonstype,
     ): String {
-        val (integrasjonUri, restClient) = integrasjonerClientProvider.hentKlient()
         val journalpostRequest =
             DistribuerJournalpostRequest(
                 journalpostId = journalpostId,
@@ -93,7 +93,6 @@ class FamilieIntegrasjonerClient(
         adresse: ManuellAdresse?,
         fagsystem: Fagsystem,
     ): String {
-        val (integrasjonUri, restClient) = integrasjonerClientProvider.hentKlient()
         val journalpostRequest =
             DistribuerJournalpostRequest(
                 journalpostId = journalpostId,
@@ -112,9 +111,8 @@ class FamilieIntegrasjonerClient(
             .getDataOrThrow()
     }
 
-    fun finnJournalposter(journalposterForBrukerRequest: JournalposterForBrukerRequest): List<Journalpost> {
-        val (integrasjonUri, restClient) = integrasjonerClientProvider.hentKlient()
-        return restClient
+    fun finnJournalposter(journalposterForBrukerRequest: JournalposterForBrukerRequest): List<Journalpost> =
+        restClient
             .post()
             .uri(URI.create("$integrasjonUri/api/journalpost"))
             .contentType(MediaType.APPLICATION_JSON)
@@ -123,10 +121,8 @@ class FamilieIntegrasjonerClient(
             .body<Ressurs<List<Journalpost>>>()!!
             .data
             ?: error("Kunne ikke hente vedlegg for ${journalposterForBrukerRequest.brukerId.id}")
-    }
 
     fun hentJournalpost(journalpostId: String): Journalpost {
-        val (integrasjonUri, restClient) = integrasjonerClientProvider.hentKlient()
         try {
             return restClient
                 .get()
@@ -146,9 +142,8 @@ class FamilieIntegrasjonerClient(
     fun hentDokument(
         journalpostId: String,
         dokumentInfoId: String,
-    ): ByteArray {
-        val (integrasjonUri, restClient) = integrasjonerClientProvider.hentKlient()
-        return restClient
+    ): ByteArray =
+        restClient
             .get()
             .uri(
                 UriComponentsBuilder
@@ -161,10 +156,8 @@ class FamilieIntegrasjonerClient(
             ).retrieve()
             .body<Ressurs<ByteArray>>()!!
             .getDataOrThrow()
-    }
 
     fun hentOrganisasjon(orgNummer: String): Organisasjon {
-        val (integrasjonUri, restClient) = integrasjonerClientProvider.hentKlient()
         val uri =
             UriComponentsBuilder
                 .fromUri(integrasjonUri)
@@ -178,6 +171,16 @@ class FamilieIntegrasjonerClient(
             .body<Ressurs<Organisasjon>>()!!
             .getDataOrThrow()
     }
+
+    fun hentAInntektUrl(personIdent: String): String =
+        restClient
+            .post()
+            .uri(URI.create("$integrasjonUri/api/arbeid-og-inntekt/hent-url"))
+            .contentType(MediaType.APPLICATION_JSON)
+            .body(PersonIdent(personIdent))
+            .retrieve()
+            .body<Ressurs<String>>()!!
+            .getDataOrThrow()
 
     private fun headerMedSaksbehandler(
         saksbehandler: String?,

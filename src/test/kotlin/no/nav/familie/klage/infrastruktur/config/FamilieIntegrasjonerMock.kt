@@ -181,6 +181,8 @@ class FamilieIntegrasjonerMock(
                         ),
                     ),
                 ),
+            post(urlEqualTo("/api/arbeid-og-inntekt/hent-url"))
+                .willReturn(okJson(jsonMapper.writeValueAsString(Ressurs.success("https://arbeid-og-inntekt.dev.adeo.no")))),
         )
 
     @Bean("mock-integrasjoner")

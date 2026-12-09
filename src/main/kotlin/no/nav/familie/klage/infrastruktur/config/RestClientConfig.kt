@@ -24,11 +24,6 @@ class RestClientConfig(
         @Value("\${FAMILIE_INTEGRASJONER_SCOPE}") scope: String,
     ): RestClient = entraIDRestClientFactory.lagHybridRestKlient(scope) { SikkerhetContext.hentJwt()?.tokenValue }
 
-    @Bean("integrasjonerGcpRestClient")
-    fun integrasjonerGcpRestClient(
-        @Value("\${FAMILIE_INTEGRASJONER_GCP_SCOPE}") scope: String,
-    ): RestClient = entraIDRestClientFactory.lagHybridRestKlient(scope) { SikkerhetContext.hentJwt()?.tokenValue }
-
     /** repr-api / fullmakt (dual-mode: OBO for saksbehandler, CC for systembruker) */
     @Bean("reprApiRestClient")
     fun reprApiRestClient(
@@ -82,12 +77,6 @@ class RestClientConfig(
     @Bean("pdlRestClient")
     fun pdlRestClient(
         @Value("\${PDL_SCOPE}") scope: String,
-    ): RestClient = entraIDRestClientFactory.lagMaskinTilMaskinRestKlient(scope)
-
-    /** familie-ef-proxy (CC-only: systemkall) */
-    @Bean("efProxyRestClient")
-    fun efProxyRestClient(
-        @Value("\${FAMILIE_EF_PROXY_SCOPE}") scope: String,
     ): RestClient = entraIDRestClientFactory.lagMaskinTilMaskinRestKlient(scope)
 
     /** Uten autentisering – for åpne endepunkter (familie-brev, familie-dokument) */

@@ -12,7 +12,6 @@ import io.mockk.verifyOrder
 import no.nav.familie.klage.behandling.domain.StegType
 import no.nav.familie.klage.behandlingshistorikk.BehandlingshistorikkService
 import no.nav.familie.klage.infrastruktur.exception.Feil
-import no.nav.familie.klage.infrastruktur.repository.findByIdOrThrow
 import no.nav.familie.klage.infrastruktur.sikkerhet.SikkerhetContext
 import no.nav.familie.klage.infrastruktur.sikkerhet.TilgangService
 import no.nav.familie.klage.testutil.DomainUtil.behandling
@@ -24,6 +23,7 @@ import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertThrows
+import java.util.Optional
 import java.util.UUID
 
 internal class StegServiceTest {
@@ -54,7 +54,7 @@ internal class StegServiceTest {
 
         every { SikkerhetContext.hentSaksbehandler(any()) } returns "saksbehandler"
         every { tilgangService.harTilgangTilBehandlingGittRolle(any(), any()) } returns true
-        every { behandlingRepository.findByIdOrThrow(behandlingId) } returns behandling
+        every { behandlingRepository.findById(behandlingId) } returns Optional.of(behandling)
         every { behandlingRepository.updateSteg(behandlingId, capture(stegSlot)) } just Runs
         every { behandlingRepository.updateStatus(behandlingId, capture(statusSlot)) } just Runs
         every {
@@ -141,7 +141,7 @@ internal class StegServiceTest {
 
     @Test
     fun `skal feile hvis behandling er låst`() {
-        every { behandlingRepository.findByIdOrThrow(any()) } returns behandling(id = behandlingId, status = BehandlingStatus.FERDIGSTILT)
+        every { behandlingRepository.findById(any()) } returns Optional.of(behandling(id = behandlingId, status = BehandlingStatus.FERDIGSTILT))
 
         val feil =
             assertThrows<Feil> {
@@ -214,8 +214,8 @@ internal class StegServiceTest {
 
     @Test
     fun `skal ikke lagre behandlingshistorikk om brev dersom behandlingen ferdigstilles og har årsak henvendelse fra KA`() {
-        every { behandlingRepository.findByIdOrThrow(behandlingId) } returns
-            behandling.copy(årsak = Klagebehandlingsårsak.HENVENDELSE_FRA_KABAL)
+        every { behandlingRepository.findById(behandlingId) } returns
+            Optional.of(behandling.copy(årsak = Klagebehandlingsårsak.HENVENDELSE_FRA_KABAL))
         stegService.oppdaterSteg(
             behandlingId,
             StegType.BREV,
