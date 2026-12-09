@@ -60,7 +60,10 @@ class BehandlingsstatistikkService(
         val erStrengtFortrolig =
             when {
                 personopplysningerService.hentPersonopplysningerFagsakEier(behandlingId).adressebeskyttelse?.erStrengtFortrolig() == true -> true
+
+                // Hvis søker og fagsak-eier er samme person, trenger vi ikke sjekke samme person på nytt
                 fagsak.erSøkerFagsakEier() -> false
+
                 else -> personopplysningerService.hentPersonopplysningerSøker(behandlingId).adressebeskyttelse?.erStrengtFortrolig() == true
             }
 
