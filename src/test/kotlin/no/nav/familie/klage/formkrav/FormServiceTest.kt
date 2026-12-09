@@ -30,7 +30,7 @@ import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Nested
 import org.junit.jupiter.api.Test
-import org.springframework.data.repository.findByIdOrNull
+import java.util.Optional
 import java.util.UUID
 
 class FormServiceTest {
@@ -64,7 +64,7 @@ class FormServiceTest {
         justRun { behandlingService.oppdaterPåklagetVedtak(any(), any()) }
         justRun { vurderingService.slettVurderingForBehandling(any()) }
         every { behandlingService.hentBehandling(any()) } returns behandling(id = behandlingId)
-        every { formRepository.findByIdOrNull(any()) } returns Form(behandlingId)
+        every { formRepository.findById(any()) } returns Optional.of(Form(behandlingId))
         every { formRepository.update(any()) } answers { firstArg() }
         every { behandlingshistorikkService.hentBehandlingshistorikk(any()) } returns listOf(lagBehandlingshistorikk())
         every { fagsakMock.eksternId } returns "123"

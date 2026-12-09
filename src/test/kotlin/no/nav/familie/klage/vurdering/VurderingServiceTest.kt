@@ -16,7 +16,7 @@ import no.nav.familie.klage.vurdering.dto.tilDto
 import no.nav.familie.kontrakter.felles.klage.Årsak
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
-import org.springframework.data.repository.findByIdOrNull
+import java.util.Optional
 import java.util.UUID
 
 class VurderingServiceTest {
@@ -44,7 +44,7 @@ class VurderingServiceTest {
 
     @BeforeEach
     fun setup() {
-        every { vurderingRepository.findByIdOrNull(any()) } returns omgjørVedtakVurdering
+        every { vurderingRepository.findById(any()) } returns Optional.of(omgjørVedtakVurdering)
         every { vurderingRepository.update(any()) } answers { firstArg() }
         every { fagsakService.hentFagsakForBehandling(any()) } returns fagsak()
         justRun { stegService.oppdaterSteg(any(), any(), any(), any()) }

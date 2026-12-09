@@ -9,7 +9,6 @@ import no.nav.familie.klage.behandling.domain.StegType
 import no.nav.familie.klage.brev.BrevRepository
 import no.nav.familie.klage.infrastruktur.exception.ApiFeil
 import no.nav.familie.klage.infrastruktur.exception.Feil
-import no.nav.familie.klage.infrastruktur.repository.findByIdOrThrow
 import no.nav.familie.klage.infrastruktur.sikkerhet.SikkerhetContext
 import no.nav.familie.klage.testutil.DomainUtil
 import no.nav.familie.kontrakter.felles.klage.BehandlingStatus
@@ -19,6 +18,7 @@ import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Nested
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertThrows
+import java.util.Optional
 import java.util.UUID
 
 class BrevmottakerErstatterTest {
@@ -219,15 +219,15 @@ class BrevmottakerErstatterTest {
             } returns behandling
 
             every {
-                brevRepository.findByIdOrThrow(behandling.id)
-            } throws IllegalStateException("Ops! Noe gikk galt...")
+                brevRepository.findById(behandling.id)
+            } returns Optional.empty()
 
             // Act & assert
             val exception =
                 assertThrows<IllegalStateException> {
                     brevmottakerErstatter.erstattBrevmottakere(behandling.id, nyeBrevmottakere)
                 }
-            assertThat(exception.message).isEqualTo("Ops! Noe gikk galt...")
+            assertThat(exception.message).isEqualTo("Finner ikke Brev med id=${behandling.id}")
         }
 
         @Test
@@ -251,8 +251,8 @@ class BrevmottakerErstatterTest {
             val brev = DomainUtil.lagBrev(mottakere = null)
 
             every {
-                brevRepository.findByIdOrThrow(behandling.id)
-            } returns brev
+                brevRepository.findById(behandling.id)
+            } returns Optional.of(brev)
 
             every {
                 brevRepository.update(any())
@@ -285,8 +285,8 @@ class BrevmottakerErstatterTest {
             } returns behandling
 
             every {
-                brevRepository.findByIdOrThrow(behandling.id)
-            } returns DomainUtil.lagBrev(mottakere = null)
+                brevRepository.findById(behandling.id)
+            } returns Optional.of(DomainUtil.lagBrev(mottakere = null))
 
             every {
                 brevRepository.update(any())

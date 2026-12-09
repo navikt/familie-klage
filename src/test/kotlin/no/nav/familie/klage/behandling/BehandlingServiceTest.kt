@@ -15,7 +15,6 @@ import no.nav.familie.klage.brev.BrevService
 import no.nav.familie.klage.fagsak.FagsakService
 import no.nav.familie.klage.infrastruktur.exception.ApiFeil
 import no.nav.familie.klage.infrastruktur.exception.Feil
-import no.nav.familie.klage.infrastruktur.repository.findByIdOrThrow
 import no.nav.familie.klage.integrasjoner.FagsystemVedtakService
 import no.nav.familie.klage.kabal.KlageresultatRepository
 import no.nav.familie.klage.oppgave.OppgaveTaskService
@@ -41,6 +40,7 @@ import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.EnumSource
 import java.time.LocalDate
 import java.time.LocalDateTime
+import java.util.Optional
 import java.util.UUID
 
 @TestInstance(TestInstance.Lifecycle.PER_METHOD)
@@ -87,7 +87,7 @@ internal class BehandlingServiceTest {
         @Test
         internal fun `skal ikke kunne oppdatere påklaget vedtak dersom behandlingen er låst`() {
             val behandling = behandling(fagsak(), status = BehandlingStatus.VENTER)
-            every { behandlingRepository.findByIdOrThrow(behandling.id) } returns behandling
+            every { behandlingRepository.findById(behandling.id) } returns Optional.of(behandling)
             assertThrows<ApiFeil> {
                 behandlingService.oppdaterPåklagetVedtak(
                     behandlingId = behandling.id,
@@ -99,7 +99,7 @@ internal class BehandlingServiceTest {
         @Test
         internal fun `skal ikke kunne oppdatere påklaget vedtak med ugyldig tilstand`() {
             val behandling = behandling(fagsak(), status = BehandlingStatus.UTREDES)
-            every { behandlingRepository.findByIdOrThrow(behandling.id) } returns behandling
+            every { behandlingRepository.findById(behandling.id) } returns Optional.of(behandling)
             val ugyldigManglerBehandlingId = PåklagetVedtakDto(null, null, PåklagetVedtakstype.VEDTAK)
             val ugyldigManglerVedtaksdatoInfotrygd = PåklagetVedtakDto(null, null, PåklagetVedtakstype.INFOTRYGD_TILBAKEKREVING)
             val ugyldigManglerVedtaksdatoUtestengelse = PåklagetVedtakDto(null, null, PåklagetVedtakstype.UTESTENGELSE)
@@ -119,7 +119,7 @@ internal class BehandlingServiceTest {
         @Test
         internal fun `skal kunne oppdatere påklaget vedtak med gyldige tilstander`() {
             val behandling = behandling(fagsak(), status = BehandlingStatus.UTREDES)
-            every { behandlingRepository.findByIdOrThrow(behandling.id) } returns behandling
+            every { behandlingRepository.findById(behandling.id) } returns Optional.of(behandling)
             mockHentFagsystemVedtak(behandling, "123")
 
             val medVedtak = PåklagetVedtakDto("123", null, PåklagetVedtakstype.VEDTAK)
@@ -202,7 +202,7 @@ internal class BehandlingServiceTest {
                     status = BehandlingStatus.FERDIGSTILT,
                 )
 
-            every { behandlingRepository.findByIdOrThrow(behandling.id) } returns behandling
+            every { behandlingRepository.findById(behandling.id) } returns Optional.of(behandling)
 
             // Act & assert
             val exception =
@@ -222,7 +222,7 @@ internal class BehandlingServiceTest {
                     behandlendeEnhet = BarnetrygdEnhet.DRAMMEN.enhetsnummer,
                 )
 
-            every { behandlingRepository.findByIdOrThrow(behandling.id) } returns behandling
+            every { behandlingRepository.findById(behandling.id) } returns Optional.of(behandling)
 
             // Act
             behandlingService.oppdaterBehandlendeEnhet(behandling.id, BarnetrygdEnhet.OSLO, fagsak.fagsystem)
@@ -242,7 +242,7 @@ internal class BehandlingServiceTest {
                     behandlendeEnhet = BarnetrygdEnhet.DRAMMEN.enhetsnummer,
                 )
 
-            every { behandlingRepository.findByIdOrThrow(behandling.id) } returns behandling
+            every { behandlingRepository.findById(behandling.id) } returns Optional.of(behandling)
 
             // Act & Assert
             val apiFeil =
@@ -265,7 +265,7 @@ internal class BehandlingServiceTest {
                     behandlendeEnhet = KontantstøtteEnhet.DRAMMEN.enhetsnummer,
                 )
 
-            every { behandlingRepository.findByIdOrThrow(behandling.id) } returns behandling
+            every { behandlingRepository.findById(behandling.id) } returns Optional.of(behandling)
 
             // Act & Assert
             val apiFeil =
@@ -288,7 +288,7 @@ internal class BehandlingServiceTest {
                     behandlendeEnhet = "1234",
                 )
 
-            every { behandlingRepository.findByIdOrThrow(behandling.id) } returns behandling
+            every { behandlingRepository.findById(behandling.id) } returns Optional.of(behandling)
 
             // Act & Assert
             val apiFeil =

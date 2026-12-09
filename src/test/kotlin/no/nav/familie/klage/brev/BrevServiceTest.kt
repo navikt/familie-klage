@@ -34,8 +34,8 @@ import org.junit.jupiter.api.Nested
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertDoesNotThrow
 import org.junit.jupiter.api.assertThrows
-import org.springframework.data.repository.findByIdOrNull
 import java.time.LocalDate
+import java.util.Optional
 
 class BrevServiceTest {
     private val brevClient = mockk<BrevClient>()
@@ -93,7 +93,7 @@ class BrevServiceTest {
         fun `skal ikke kaste feil når det ikke er organisasjoner som brevmottakere`() {
             // Arrange
             val brev = DomainUtil.lagBrev(behandlingId = behandling.id, mottakere = DomainUtil.lagBrevmottakere())
-            every { brevRepository.findByIdOrNull(behandling.id) } returns brev
+            every { brevRepository.findById(behandling.id) } returns Optional.of(brev)
 
             // Act & Assert
             assertDoesNotThrow {
@@ -109,7 +109,7 @@ class BrevServiceTest {
                     behandlingId = behandling.id,
                     mottakere = DomainUtil.lagBrevmottakere(organisasjoner = listOf(brevmottakerOrganisasjon)),
                 )
-            every { brevRepository.findByIdOrNull(behandling.id) } returns brev
+            every { brevRepository.findById(behandling.id) } returns Optional.of(brev)
             every { familieIntegrasjonerClient.hentOrganisasjon(organisasjonsnummer) } returns
                 Organisasjon(organisasjonsnummer, "Orgnavn")
 
@@ -127,7 +127,7 @@ class BrevServiceTest {
                     behandlingId = behandling.id,
                     mottakere = DomainUtil.lagBrevmottakere(organisasjoner = listOf(brevmottakerOrganisasjon)),
                 )
-            every { brevRepository.findByIdOrNull(behandling.id) } returns brev
+            every { brevRepository.findById(behandling.id) } returns Optional.of(brev)
             every { familieIntegrasjonerClient.hentOrganisasjon(organisasjonsnummer) } throws
                 RuntimeException("Organisasjon ikke funnet")
 
@@ -249,7 +249,7 @@ class BrevServiceTest {
             every { brevClient.genererHtml(any(), any(), any(), any(), any(), any()) } returns "<html />"
             every { familieDokumentClient.genererPdfFraHtml(any()) } returns pdf
             every { brevmottakerUtleder.utledInitielleBrevmottakere(behandling.id) } returns initielleBrevmottakere
-            every { brevRepository.findByIdOrNull(any()) } returns null
+            every { brevRepository.findById(any()) } returns Optional.empty()
             every { brevRepository.insert(capture(brevSlot)) } answers { firstArg() }
             every { taskService.save(capture(taskSlot)) } answers { firstArg() }
 
@@ -331,7 +331,7 @@ class BrevServiceTest {
             every { brevClient.genererHtml(any(), any(), any(), any(), any(), any()) } returns "<html />"
             every { familieDokumentClient.genererPdfFraHtml(any()) } returns pdf
             every { brevmottakerUtleder.utledInitielleBrevmottakere(behandling.id) } returns initielleBrevmottakere
-            every { brevRepository.findByIdOrNull(any()) } returns brev
+            every { brevRepository.findById(any()) } returns Optional.of(brev)
             every { brevRepository.update(capture(brevSlot)) } answers { firstArg() }
             every { taskService.save(capture(taskSlot)) } answers { firstArg() }
 
@@ -420,7 +420,7 @@ class BrevServiceTest {
             every { brevClient.genererHtmlFritekstbrev(any(), any(), any(), any(), any()) } returns "<html />"
             every { familieDokumentClient.genererPdfFraHtml(any()) } returns pdf
             every { brevmottakerUtleder.utledInitielleBrevmottakere(behandling.id) } returns initielleBrevmottakere
-            every { brevRepository.findByIdOrNull(any()) } returns null
+            every { brevRepository.findById(any()) } returns Optional.empty()
             every { brevRepository.insert(capture(brevSlot)) } answers { firstArg() }
             every { taskService.save(capture(taskSlot)) } answers { firstArg() }
             every { brevInnholdUtleder.lagHenleggelsesbrevBaksInnhold(any(), any()) } returns lagFritekstBrevRequestDto
@@ -535,7 +535,7 @@ class BrevServiceTest {
             every { brevClient.genererHtmlFritekstbrev(any(), any(), any(), any(), any()) } returns "<html />"
             every { familieDokumentClient.genererPdfFraHtml(any()) } returns pdf
             every { brevmottakerUtleder.utledInitielleBrevmottakere(behandling.id) } returns initielleBrevmottakere
-            every { brevRepository.findByIdOrNull(any()) } returns brev
+            every { brevRepository.findById(any()) } returns Optional.of(brev)
             every { brevRepository.update(capture(brevSlot)) } answers { firstArg() }
             every { taskService.save(capture(taskSlot)) } answers { firstArg() }
             every { brevInnholdUtleder.lagHenleggelsesbrevBaksInnhold(any(), any()) } returns lagFritekstBrevRequestDto
@@ -617,7 +617,7 @@ class BrevServiceTest {
             every { brevsignaturService.lagSignatur(personopplysningerDto, fagsak.fagsystem) } returns DtoTestUtil.lagSignaturDto()
             every { brevClient.genererHtml(any(), any(), any(), any(), any(), any()) } returns "<html />"
             every { familieDokumentClient.genererPdfFraHtml(any()) } returns pdf
-            every { brevRepository.findByIdOrNull(any()) } returns null
+            every { brevRepository.findById(any()) } returns Optional.empty()
             every { brevRepository.insert(capture(brevSlot)) } answers { firstArg() }
             every { taskService.save(capture(taskSlot)) } answers { firstArg() }
 
@@ -698,7 +698,7 @@ class BrevServiceTest {
             every { brevsignaturService.lagSignatur(personopplysningerDto, fagsak.fagsystem) } returns DtoTestUtil.lagSignaturDto()
             every { brevClient.genererHtml(any(), any(), any(), any(), any(), any()) } returns "<html />"
             every { familieDokumentClient.genererPdfFraHtml(any()) } returns pdf
-            every { brevRepository.findByIdOrNull(any()) } returns brev
+            every { brevRepository.findById(any()) } returns Optional.of(brev)
             every { brevRepository.update(capture(brevSlot)) } answers { firstArg() }
             every { taskService.save(capture(taskSlot)) } answers { firstArg() }
 
