@@ -3,6 +3,8 @@ package no.nav.familie.klage.behandlingsstatistikk
 import no.nav.familie.eksterne.kontrakter.saksstatistikk.klage.BehandlingsstatistikkKlage
 import no.nav.familie.klage.behandling.BehandlingService
 import no.nav.familie.klage.behandling.domain.Behandling
+import no.nav.familie.klage.behandling.enhet.BarnetrygdEnhet
+import no.nav.familie.klage.behandling.enhet.KontantstøtteEnhet
 import no.nav.familie.klage.fagsak.FagsakService
 import no.nav.familie.klage.infrastruktur.sikkerhet.SikkerhetContext
 import no.nav.familie.klage.personopplysninger.PersonopplysningerService
@@ -67,8 +69,9 @@ class BehandlingsstatistikkService(
                 else -> personopplysningerService.hentPersonopplysningerSøker(behandlingId).adressebeskyttelse?.erStrengtFortrolig() == true
             }
 
-        val vikafossenEnhetsnummer = "2103"
-        val skalMaskeres = erStrengtFortrolig && behandling.behandlendeEnhet != vikafossenEnhetsnummer
+        val skalMaskeres =
+            erStrengtFortrolig &&
+                behandling.behandlendeEnhet !in listOf(BarnetrygdEnhet.VIKAFOSSEN.enhetsnummer, KontantstøtteEnhet.VIKAFOSSEN.enhetsnummer)
         val behandlendeEnhet = if (skalMaskeres) "SKJERMET" else behandling.behandlendeEnhet
 
         val påklagetVedtakDetaljer = behandling.påklagetVedtak.påklagetVedtakDetaljer
