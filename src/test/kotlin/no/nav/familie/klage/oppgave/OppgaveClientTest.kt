@@ -83,7 +83,6 @@ class OppgaveClientTest {
                     jsonMapper.writeValueAsString(
                         Ressurs.success(
                             Saksbehandler(
-                                azureId = UUID.randomUUID(),
                                 navIdent = navIdent,
                                 fornavn = "Fornavn",
                                 etternavn = "Etternavn",

@@ -152,7 +152,6 @@ internal class TilordnetRessursServiceTest {
             val behandleSakOppgave = BehandleSakOppgave(behandlingId = behandlingId, oppgaveId = 1)
             val saksbehandler =
                 Saksbehandler(
-                    azureId = UUID.randomUUID(),
                     navIdent = "testNavIdent",
                     fornavn = "testFornavn",
                     etternavn = "testEtternavn",
