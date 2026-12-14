@@ -35,7 +35,7 @@
         <kontrakter.version>4.0_20261211105817_5536f25</kontrakter.version>
         <saksstatistikk-klage.version>2.0_20261207102740_62938e6</saksstatistikk-klage.version>
         <testcontainers.version>2.0.5</testcontainers.version>
-        <mock-oauth2-server.version>7.0.2</mock-oauth2-server.version>
+        <mock-oauth2-server.version>8.0.1</mock-oauth2-server.version>
     </properties>
 
     <dependencyManagement>
