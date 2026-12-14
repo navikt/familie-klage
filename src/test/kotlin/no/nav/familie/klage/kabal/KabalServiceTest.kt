@@ -47,7 +47,7 @@ internal class KabalServiceTest {
     private val kabalService = KabalService(kabalClient, integrasjonerClient, lenkeConfig)
     private val ingenBrevmottaker = Brevmottakere()
 
-    private val saksbehandler = Saksbehandler(UUID.randomUUID(), "A123456", "Alfa", "Surname", "4415", "Skien")
+    private val saksbehandler = Saksbehandler("A123456", "Alfa", "Surname", "4415", "Skien")
 
     @BeforeEach
     internal fun setUp() {

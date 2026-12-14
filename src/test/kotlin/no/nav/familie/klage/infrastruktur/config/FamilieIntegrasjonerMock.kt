@@ -108,7 +108,6 @@ class FamilieIntegrasjonerMock(
                         jsonMapper.writeValueAsString(
                             Ressurs.success(
                                 Saksbehandler(
-                                    UUID.randomUUID(),
                                     "Z994152",
                                     "Luke",
                                     "Skywalker",
@@ -325,7 +324,6 @@ class FamilieIntegrasjonerMock(
         private val saksbehandler =
             Ressurs.success(
                 Saksbehandler(
-                    azureId = UUID.randomUUID(),
                     navIdent = "Z999999",
                     fornavn = "Darth",
                     etternavn = "Vader",

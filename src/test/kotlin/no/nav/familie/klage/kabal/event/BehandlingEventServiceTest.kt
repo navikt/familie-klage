@@ -300,5 +300,5 @@ internal class BehandlingEventServiceTest {
                 ),
         )
 
-    private val saksbehandler = Saksbehandler(UUID.randomUUID(), "A123456", "Alfa", "Omega", "4415", "Skien")
+    private val saksbehandler = Saksbehandler("A123456", "Alfa", "Omega", "4415", "Skien")
 }
