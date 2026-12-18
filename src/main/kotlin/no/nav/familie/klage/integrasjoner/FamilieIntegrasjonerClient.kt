@@ -16,6 +16,7 @@ import no.nav.familie.kontrakter.felles.journalpost.Journalpost
 import no.nav.familie.kontrakter.felles.journalpost.JournalposterForBrukerRequest
 import no.nav.familie.kontrakter.felles.organisasjon.Organisasjon
 import no.nav.familie.kontrakter.felles.saksbehandler.Saksbehandler
+import no.nav.familie.kontrakter.felles.saksbehandler.SaksbehandlerRequest
 import no.nav.familie.log.NavHttpHeaders
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
@@ -56,9 +57,10 @@ class FamilieIntegrasjonerClient(
 
     fun hentSaksbehandlerInfo(navIdent: String): Saksbehandler =
         restClient
-            .get()
-            .uri(URI.create("$integrasjonUri/api/saksbehandler/$navIdent"))
+            .post()
+            .uri(URI.create("$integrasjonUri/api/saksbehandler"))
             .headers { it.addAll(HttpHeaders().medContentTypeJsonUTF8()) }
+            .body(SaksbehandlerRequest(navIdent = navIdent))
             .retrieve()
             .body<Ressurs<Saksbehandler>>()!!
             .data
