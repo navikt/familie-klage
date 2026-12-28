@@ -6,10 +6,12 @@ import no.nav.familie.klage.infrastruktur.exception.ApiFeil
 import no.nav.familie.klage.infrastruktur.exception.IntegrasjonException
 import no.nav.familie.kontrakter.felles.Ressurs
 import no.nav.familie.kontrakter.felles.oppgave.FinnMappeResponseDto
+import no.nav.familie.kontrakter.felles.oppgave.FordelOppgaveRequest
 import no.nav.familie.kontrakter.felles.oppgave.Oppgave
 import no.nav.familie.kontrakter.felles.oppgave.OppgaveResponse
 import no.nav.familie.kontrakter.felles.oppgave.OpprettOppgaveRequest
 import no.nav.familie.kontrakter.felles.saksbehandler.Saksbehandler
+import no.nav.familie.kontrakter.felles.saksbehandler.SaksbehandlerRequest
 import org.springframework.beans.factory.annotation.Qualifier
 import org.springframework.beans.factory.annotation.Value
 import org.springframework.http.HttpHeaders
@@ -82,25 +84,7 @@ class OppgaveClient(
         saksbehandler: String?,
         versjon: Int? = null,
     ): Long {
-        var uri = URI.create("$integrasjonUri/api/oppgave/$oppgaveId/fordel")
-
-        if (saksbehandler != null) {
-            uri =
-                UriComponentsBuilder
-                    .fromUri(uri)
-                    .queryParam("saksbehandler", saksbehandler)
-                    .build()
-                    .toUri()
-        }
-
-        if (versjon != null) {
-            uri =
-                UriComponentsBuilder
-                    .fromUri(uri)
-                    .queryParam("versjon", versjon)
-                    .build()
-                    .toUri()
-        }
+        val uri = URI.create("$integrasjonUri/api/oppgave/fordel")
 
         try {
             val respons =
@@ -108,6 +92,7 @@ class OppgaveClient(
                     .post()
                     .uri(uri)
                     .headers { it.addAll(HttpHeaders().medContentTypeJsonUTF8()) }
+                    .body(FordelOppgaveRequest(oppgaveId = oppgaveId, saksbehandler = saksbehandler, versjon = versjon))
                     .retrieve()
                     .body<Ressurs<OppgaveResponse>>()!!
             return pakkUtRespons(respons, uri, "fordelOppgave").oppgaveId
@@ -157,11 +142,12 @@ class OppgaveClient(
     }
 
     fun hentSaksbehandlerInfo(navIdent: String): Saksbehandler {
-        val uri = URI.create("$integrasjonUri/api/saksbehandler/$navIdent")
+        val uri = URI.create("$integrasjonUri/api/saksbehandler")
         val respons =
             restClient
-                .get()
+                .post()
                 .uri(uri)
+                .body(SaksbehandlerRequest(navIdent = navIdent))
                 .retrieve()
                 .body<Ressurs<Saksbehandler>>()!!
         return pakkUtRespons(respons, uri, "hentSaksbehandlerInfo")

@@ -4,6 +4,7 @@ import com.github.tomakehurst.wiremock.WireMockServer
 import com.github.tomakehurst.wiremock.client.WireMock.aResponse
 import com.github.tomakehurst.wiremock.client.WireMock.equalTo
 import com.github.tomakehurst.wiremock.client.WireMock.get
+import com.github.tomakehurst.wiremock.client.WireMock.matchingJsonPath
 import com.github.tomakehurst.wiremock.client.WireMock.okJson
 import com.github.tomakehurst.wiremock.client.WireMock.patch
 import com.github.tomakehurst.wiremock.client.WireMock.post
@@ -56,7 +57,8 @@ class FamilieIntegrasjonerMock(
         listOf(
             get(urlEqualTo(integrasjonerConfig.pingUri.path))
                 .willReturn(aResponse().withStatus(200)),
-            get(urlPathMatching("${integrasjonerConfig.saksbehandlerUri.path}/([A-Za-z0-9]*)"))
+            post(urlEqualTo(integrasjonerConfig.saksbehandlerUri.path))
+                .withRequestBody(matchingJsonPath("$.navIdent"))
                 .willReturn(okJson(jsonMapper.writeValueAsString(saksbehandler))),
             post(urlEqualTo(integrasjonerConfig.egenAnsattUri.path))
                 .willReturn(okJson(jsonMapper.writeValueAsString(egenAnsatt))),
@@ -102,7 +104,8 @@ class FamilieIntegrasjonerMock(
                         ),
                     ),
                 ),
-            get(urlPathMatching("${integrasjonerConfig.saksbehandlerUri.path}/Z994152"))
+            post(urlEqualTo(integrasjonerConfig.saksbehandlerUri.path))
+                .withRequestBody(matchingJsonPath("$.navIdent", equalTo("Z994152")))
                 .willReturn(
                     okJson(
                         jsonMapper.writeValueAsString(

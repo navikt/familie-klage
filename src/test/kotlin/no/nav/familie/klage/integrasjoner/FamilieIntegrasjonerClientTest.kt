@@ -5,19 +5,25 @@ import no.nav.familie.kontrakter.felles.Ressurs
 import no.nav.familie.kontrakter.felles.dokdist.Distribusjonstype
 import no.nav.familie.kontrakter.felles.jsonMapper
 import no.nav.familie.kontrakter.felles.organisasjon.Organisasjon
+import no.nav.familie.kontrakter.felles.saksbehandler.Saksbehandler
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Nested
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertThrows
+import org.junit.jupiter.params.ParameterizedTest
+import org.junit.jupiter.params.provider.ValueSource
+import org.springframework.http.HttpStatus
 import org.springframework.http.MediaType
 import org.springframework.test.web.client.MockRestServiceServer
 import org.springframework.test.web.client.match.MockRestRequestMatchers.content
 import org.springframework.test.web.client.match.MockRestRequestMatchers.method
 import org.springframework.test.web.client.match.MockRestRequestMatchers.requestTo
 import org.springframework.test.web.client.response.MockRestResponseCreators.withServerError
+import org.springframework.test.web.client.response.MockRestResponseCreators.withStatus
 import org.springframework.test.web.client.response.MockRestResponseCreators.withSuccess
 import org.springframework.web.client.HttpServerErrorException
 import org.springframework.web.client.RestClient
+import org.springframework.web.client.RestClientResponseException
 import java.net.URI
 import org.springframework.http.HttpMethod as SpringHttpMethod
 
@@ -31,6 +37,44 @@ class FamilieIntegrasjonerClientTest {
             restClient = restClientBuilder.build(),
             integrasjonUri = URI.create(baseUrl),
         )
+
+    @ParameterizedTest
+    @ValueSource(strings = ["Z999999", "VL"])
+    fun `skal hente saksbehandler med ident i body`(navIdent: String) {
+        // Arrange
+        val saksbehandler = Saksbehandler(navIdent, "Test", "Saksbehandler", "4489")
+        mockServer
+            .expect(requestTo("$baseUrl/api/saksbehandler"))
+            .andExpect(method(SpringHttpMethod.POST))
+            .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
+            .andExpect(content().json("""{"navIdent":"$navIdent"}"""))
+            .andRespond(withSuccess(jsonMapper.writeValueAsString(Ressurs.success(saksbehandler)), MediaType.APPLICATION_JSON))
+
+        // Act
+        val respons = client.hentSaksbehandlerInfo(navIdent)
+
+        // Assert
+        assertThat(respons.navIdent).isEqualTo(navIdent)
+        assertThat(respons.fornavn).isEqualTo("Test")
+        assertThat(respons.etternavn).isEqualTo("Saksbehandler")
+        assertThat(respons.enhet).isEqualTo("4489")
+        mockServer.verify()
+    }
+
+    @ParameterizedTest
+    @ValueSource(ints = [403, 500])
+    fun `skal videreformidle feil fra saksbehandleroppslag`(status: Int) {
+        // Arrange
+        mockServer
+            .expect(requestTo("$baseUrl/api/saksbehandler"))
+            .andExpect(method(SpringHttpMethod.POST))
+            .andRespond(withStatus(HttpStatus.valueOf(status)))
+
+        // Act & Assert
+        val feil = assertThrows<RestClientResponseException> { client.hentSaksbehandlerInfo("Z999999") }
+        assertThat(feil.statusCode.value()).isEqualTo(status)
+        mockServer.verify()
+    }
 
     @Test
     fun `skal distribuere brev med begge distribuerBrev-varianter`() {
