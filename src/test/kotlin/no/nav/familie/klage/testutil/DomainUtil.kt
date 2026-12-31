@@ -410,7 +410,7 @@ object DomainUtil {
         )
 
     fun lagBrevmottakerPersonMedIdent(
-        personIdent: String = "23097825289",
+        personIdent: String = "23497812666",
         mottakerRolle: MottakerRolle = MottakerRolle.FULLMAKT,
         navn: String = "Navn Navnesen",
     ): BrevmottakerPersonMedIdent =
@@ -466,7 +466,7 @@ object DomainUtil {
         )
 
     fun lagNyBrevmottakerPersonMedIdent(
-        personIdent: String = "23097825289",
+        personIdent: String = "23497812666",
         mottakerRolle: MottakerRolle = MottakerRolle.FULLMAKT,
         navn: String = "Navn Navnesen",
     ): NyBrevmottakerPersonMedIdent =

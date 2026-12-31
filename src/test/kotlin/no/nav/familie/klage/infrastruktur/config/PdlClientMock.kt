@@ -72,7 +72,7 @@ class PdlClientMock {
     }
 
     companion object {
-        private const val ANNEN_FORELDER_FNR = "17097926735"
+        private const val ANNEN_FORELDER_FNR = "17497933390"
 
         /** Søker med et barn som [TilgangsmaskinKlientMock] avviser tilgang til. */
         const val SØKER_MED_BARN_UTEN_TILGANG = "01010112345"
