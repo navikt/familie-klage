@@ -49,7 +49,7 @@ object DtoTestUtil {
         )
 
     fun lagNyBrevmottakerPersonMedIdentDto(
-        personIdent: String = "23097825289",
+        personIdent: String = "23497812666",
         mottakerRolle: MottakerRolle = MottakerRolle.BRUKER,
         navn: String = "Navn Navnesen",
     ): NyBrevmottakerPersonMedIdentDto =

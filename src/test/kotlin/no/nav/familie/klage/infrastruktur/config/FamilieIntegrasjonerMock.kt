@@ -204,7 +204,7 @@ class FamilieIntegrasjonerMock(
         private val arbeidsfordeling =
             Ressurs.success(listOf(Arbeidsfordelingsenhet("4489", "nerd-enhet")))
 
-        private const val FNR = "23097825289"
+        private const val FNR = "23497812666"
 
         private val oppdatertJournalpostResponse =
             Ressurs.success(OppdaterJournalpostResponse(journalpostId = "1234"))
